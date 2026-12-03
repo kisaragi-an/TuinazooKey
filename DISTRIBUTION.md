@@ -1,6 +1,6 @@
 # TuinazooKey 配布ドキュメント
 
-バージョン: v0.1.4-tuina.72（表示バージョン 2.647／2026-12-03）
+バージョン: v0.1.4-tuina.73（表示バージョン 2.650／2026-12-03）
 作者: 如月ついな（with 大辺璃 紗季）／「鬼っ子ハンターついなちゃん」プロジェクト
 
 ## TuinazooKey とは
@@ -108,6 +108,8 @@ macOS 用日本語入力アプリ「azooKey-Desktop」v0.1.4 をベースにし�
 - 「もしかして」候補（表示 2.585 以降）：打ち間違いを変換エンジンが直して候補を出した場合、その候補に「もしかして」の印と、候補ウィンドウ下部のヒント表示が付きます。さらに、拗音の位置のずれ・小書きと大書き・濁点と半濁点・長音の付け外しといった読みのバリエーションをこちらでも探し、正しい単語の候補を印つきで出します（例：「しゅみれーしょん」→「シミュレーション」）。本文を勝手に書き換えることはしません。設定でオフにできます
 
 - 意味パネルのキーボード操作（表示 2.592 以降）：候補の横に出る意味パネルを、Ctrl+F・→ で選べるようになりました（枠が朱色になります）。選んでいる間は ↑・↓・Ctrl+P・Ctrl+N でパネルの文章をスクロールでき、Enter・Ctrl+M で「辞書」アプリがその単語で開きます。Ctrl+B・← で候補に戻ります
+
+- 意味パネルへの→キー移動の選択とプリセット連動（表示 2.649 以降）：意味パネルへ→キーで移動するかどうかを、設定の「入力オプション」で選べます。打鍵方式プリセットとも連動し、TuinazooKey標準でのみ有効、それ以外の方式（○○風）では→キーが文節の移動・伸縮に専念します（矢印キーで文節を操作するのは、ATOK に限らず、かわせみ・Google日本語入力・ことえりなど、ほぼ全ての IME に共通する作法のため）。Ctrl+F でのパネル移動は常に使えます
 
 - ダークモードでの巻物の表示（表示 2.593）：Mac をダークモードにしていても、巻物の文字は黒文字のまま表示されます
 
@@ -411,6 +413,12 @@ TuinazooKey の設定は、設定ウィンドウの「設定の転送」から�
 
 - `tuinazookey-update8-project.patch`：同（その3）。表示バージョンを 2.647 にする変更
 
+- `tuinazookey-update9-core.patch`：表示 2.647 から 2.650 までの差分（その1）。設定まわり（Core）の変更（意味パネルへ→キーで移動するかの設定の追加、App Group の変更など）
+
+- `tuinazookey-update9-app.patch`：同（その2）。意味パネルの→キー設定の設定画面への追加と打鍵方式プリセットとの連動、入力モード ID の変更など
+
+- `tuinazookey-update9-project.patch`：同（その3）。表示バージョンを 2.650 にし、Bundle Identifier を `com.kisaragi-an.inputmethod.TuinazooKey` に、署名の Team を変更する
+
 - `tuinazookey_synonyms.tsv`：シソーラス変換のデータ（日本語 WordNet 由来）。`azooKeyMac/Resources/` へコピーして使います
 
 - `tuinazookey_english.tsv`：英語変換のデータ（WordNet＋JMdict 由来）。同上
@@ -463,13 +471,39 @@ TuinazooKey の設定は、設定ウィンドウの「設定の転送」から�
 
 - ビルドには Xcode 16 系、または 26.1 以降が必要です（26.0 ではビルドできない場合があると本家 README に記載されています）。なお、macOS 27 の SDK を含まない Xcode でビルドした場合、手書き検索の Apple の手書き認識は組み込まれず、KanjiVG 照合のみで動作します（機能自体は使えます）
 
+## 旧版から更新する場合の注意（表示 2.650 での Bundle ID 変更）
+
+表示 2.650 から、Bundle ID が `dev.tuina.inputmethod.TuinazooKey` から `com.kisaragi-an.inputmethod.TuinazooKey` に変わりました（旧 ID が Apple 側で再登録できなくなったための移行です）。App Group も `group.com.kisaragi-an.inputmethod.TuinazooKey` に変わっています。
+
+設定・ユーザー辞書・学習データは Bundle ID ごとの保存場所（コンテナ）に分かれているため、旧版から更新しても、これらは自動では引き継がれません。新しい TuinazooKey は初期状態で起動します。引き継ぐ場合は、次の手順で旧コンテナから新コンテナへデータをコピーしてください。
+
+1. 新しい TuinazooKey を一度起動し、入力メニューで選べる状態にする（新しいコンテナが作られます。入力ソースに追加できない場合は、一度ログアウトしてログインし直してください）
+
+2. ターミナルで次を実行する
+
+```
+pkill TuinazooKey; sleep 1
+OLD=~/Library/Containers/dev.tuina.inputmethod.TuinazooKey/Data
+NEW=~/Library/Containers/com.kisaragi-an.inputmethod.TuinazooKey/Data
+mkdir -p "$NEW/Library/Preferences" "$NEW/Library/Application Support"
+cp "$OLD/Library/Preferences/dev.tuina.inputmethod.TuinazooKey.plist" "$NEW/Library/Preferences/com.kisaragi-an.inputmethod.TuinazooKey.plist"
+cp -R "$OLD/Library/Application Support/." "$NEW/Library/Application Support/"
+mkdir -p ~/Library/Group\ Containers/group.com.kisaragi-an.inputmethod.TuinazooKey
+cp -R ~/Library/Group\ Containers/group.dev.tuina.inputmethod.TuinazooKey/. ~/Library/Group\ Containers/group.com.kisaragi-an.inputmethod.TuinazooKey/
+killall cfprefsd
+```
+
+3. 入力方式を一度ほかに切り替えてから TuinazooKey に戻し、設定・ユーザー辞書・学習が引き継がれているか確認する
+
+なお、設定とユーザー辞書だけなら、旧版で「設定の転送」から書き出したファイル（TuinazooKey-settings.json）を新版で読み込む方法でも移せます（学習データは含まれません）。
+
 ## インストールの流れ（概要）
 
 詳細は `README.md` の手順に従ってください。流れは次のとおりです。
 
 1. azooKey-Desktop の v0.1.4 を取得する（`git clone https://github.com/azooKey/azooKey-Desktop` して `v0.1.4` をチェックアウト）
 
-2. 同梱のパッチ 89 本を、次の順で適用する
+2. 同梱のパッチ 92 本を、次の順で適用する
 
 ```
 git apply tuinazookey-v0.1.4.patch
@@ -561,6 +595,9 @@ git apply tuinazookey-update7-project.patch
 git apply tuinazookey-update8-core.patch
 git apply tuinazookey-update8-app.patch
 git apply tuinazookey-update8-project.patch
+git apply tuinazookey-update9-core.patch
+git apply tuinazookey-update9-app.patch
+git apply tuinazookey-update9-project.patch
 ```
 
 3. `assets/` のアイコン素材を所定の場所にコピーし、同梱の `tuinazookey_*.tsv`（15 ファイル）を `azooKeyMac/Resources/` へコピーする
@@ -575,7 +612,7 @@ git apply tuinazookey-update8-project.patch
 
 ## Bundle Identifier についての注意
 
-パッチ適用後のプロジェクトには、作者の Bundle Identifier `dev.tuina.inputmethod.TuinazooKey` の設定例が含まれます（Xcode 上で各自変更する前提です）。
+パッチ適用後のプロジェクトには、作者の Bundle Identifier `com.kisaragi-an.inputmethod.TuinazooKey` の設定例が含まれます（Xcode 上で各自変更する前提です）。旧版（表示 2.647 以前）から更新する場合は、先に「旧版から更新する場合の注意（表示 2.650 での Bundle ID 変更）」を読んでください。
 
 - 設定やユーザー辞書は Bundle Identifier ごとに分かれます。他人の識別子をそのまま使うと、将来の配布物と設定が衝突するおそれがあります
 
@@ -654,6 +691,8 @@ F6〜F9 の「変換して即確定」は azooKey 本来の仕様で、パッチ
 - 再変換（文章を選んで Ctrl+Shift+R、かなキーの2回押し（設定で有効にした場合）、または巻物の「再変換」ボタン）について：TuinazooKey で入力したのではない文章を再変換するときは、読みを自動で推定してから処理します。読みを推定できない漢字（人名・地名のような難しい読みや、珍しい漢字）が1つでも含まれていると、その文章全体の再変換ができません。そういう場合は、難しい漢字を含まない範囲に区切って選び直してください。なお、TuinazooKey で入力して確定した文章は読みが記録されているため、難しい漢字が含まれていても再変換できます（ただし記録は入力メソッドの再起動で消えます）
 
 ## バージョン履歴
+
+- 表示 2.650（v0.1.4-tuina.73、2026-12-03）：Bundle ID を `com.kisaragi-an.inputmethod.TuinazooKey` に変更（旧 ID `dev.tuina.inputmethod.TuinazooKey` が Apple 側で再登録できなくなったための移行。App Group も `group.com.kisaragi-an.inputmethod.TuinazooKey` に変更。旧版からの更新では設定・辞書・学習データが自動では引き継がれないため、更新前に「旧版から更新する場合の注意」を読むこと）。あわせて、意味パネルへ→キーで移動するかどうかを設定で選べるようにし（表示 2.648）、打鍵方式プリセットと連動させた（表示 2.649。TuinazooKey標準でのみ有効で、それ以外の方式では→キーが文節操作に専念します）
 
 - 表示 2.647（v0.1.4-tuina.72、2026-12-03）：打鍵方式プリセットの拡充（ことえり風・EGBRIDGE風・VJE風・松茸風・azooKey風を追加し全18種に。プリセット選択の表示追随と、選んでいる途中で表示が戻ってしまう問題の修正も）、方式別ローマ字テーブルの実装（ACT とベンダー9種の専用テーブルを内蔵し、プリセットに合わせて切り替え。「ん」の扱いは各方式の原典のエンジン挙動に準拠）、TUINAZIK をアプリに内蔵して入力方式から直接選択可能に（同梱テーブルも v6 に更新。設定画面に案内と切り替えボタンを追加）、ATOK風では文節の移動・伸縮のキー操作も ATOK 式に連動、候補ウィンドウと入力行の間隔を 12pt に拡大、ライブ変換オフ時に予測ウィンドウが入力中の文を覆う問題の修正、設定ウィンドウの大きさ可変とタブの選択表示の改善、ユーザ辞書ウィンドウの全面改善（大きさ可変、上下の仕切りのドラッグ調整、両ブロックへのフィルター、並び替え、順位操作の一連の修正）
 

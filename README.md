@@ -1,7 +1,7 @@
 # TuinazooKey パッチ (azooKey-Desktop v0.1.4 向け)
 
-作成: 2026-11-11 Muse (むーむー)、最終更新: 2026-12-03 (表示バージョン 2.647)
-ファイル: 同梱のパッチ 86 本を、azooKey-Desktop のタグ v0.1.4 に対して DISTRIBUTION.md に記載の順で適用する
+作成: 2026-11-11 Muse (むーむー)、最終更新: 2026-12-03 (表示バージョン 2.650)
+ファイル: 同梱のパッチ 92 本を、azooKey-Desktop のタグ v0.1.4 に対して DISTRIBUTION.md に記載の順で適用する
 
 ## 何ができるようになるか
 
@@ -449,3 +449,9 @@ update8 パッチ 3 本を追加で適用する。
 - 同梱モデル zenz-v3.2-small は別ライセンス (HuggingFace 上は CC-BY-SA-4.0 表示)。配布する場合はクレジット表示を入れること
 
 - 配布する場合は公式と誤認されない名前 (TuinazooKey) と、非公式の改造版である旨の明記を付ける
+
+### 意味パネルの→キー設定とプリセット連動、Bundle ID の変更 (表示 2.650、v0.1.4-tuina.73)
+
+update9 パッチ 3 本を追加で適用する。
+
+主な追加内容: 意味パネルへ→キーで移動するかどうかを設定で選べるようにし (表示 2.648)、打鍵方式プリセットと連動させた (表示 2.649。TuinazooKey標準でのみ有効で、それ以外の方式では→キーが文節操作に専念)。あわせて Bundle ID を com.kisaragi-an.inputmethod.TuinazooKey に変更した (旧 ID dev.tuina.inputmethod.TuinazooKey が Apple 側で再登録できなくなったための移行。App Group も group.com.kisaragi-an.inputmethod.TuinazooKey に変更)。旧版から更新する場合は、設定・辞書・学習データの引き継ぎ手順が DISTRIBUTION.md の「旧版から更新する場合の注意」にあります。
