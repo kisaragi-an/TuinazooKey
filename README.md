@@ -1,5 +1,7 @@
 # TuinazooKey パッチ (azooKey-Desktop v0.1.4 向け)
 
+Mac向け無料日本語入力システム。配布ページ: https://kisaragi-an.com/tuinazookey.html
+
 作成: 2026-11-11 Muse (むーむー)、最終更新: 2026-12-03 (表示バージョン 2.650)
 ファイル: 同梱のパッチ 92 本を、azooKey-Desktop のタグ v0.1.4 に対して DISTRIBUTION.md に記載の順で適用する
 
